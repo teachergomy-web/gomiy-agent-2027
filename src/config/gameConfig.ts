@@ -1,10 +1,10 @@
+import hqBackdropImage from '../assets/images/spy_hq_command_backdrop_1795529516636.jpg';
 import type { GradeOption, MissionDefinition } from '../types/game';
 
 /**
  * Visual backdrop asset generated for the spy intelligence command center.
  */
-export const HQ_BACKDROP_IMAGE =
-  '/src/assets/images/spy_hq_command_backdrop_1795529516636.jpg';
+export const HQ_BACKDROP_IMAGE = hqBackdropImage;
 
 /**
  * Two-tier agent difficulty options (初階特務 / 進階特務).

@@ -1,4 +1,5 @@
 import type { GradeLevel } from '../types/game';
+import { withBaseUrl } from '../utils/assetUrl';
 
 /**
  * MISSION 04 clue letter revealed upon completing all 3 questions.
@@ -9,15 +10,17 @@ export const MISSION_04_CLUE_LETTER: string = 'B';
  * User-provided clean 16:9 underground spy communication room scene background
  * (contains fixed left Morse code board, blank right intel board, and clean wooden desk).
  */
-export const MISSION_04_BUNKER_BACKDROP =
-  '/assets/aistudio/Steampunk_Morse_Code_Workshop_22080747.png';
+export const MISSION_04_BUNKER_BACKDROP = withBaseUrl(
+  'assets/aistudio/Steampunk_Morse_Code_Workshop_22080747.png',
+);
 
 /**
  * User-provided vintage leather TOP SECRET journal asset (transparent RGBA PNG)
  * used as the evidence photo reveal entrance for Basic Q1.
  */
-export const MISSION_04_BASIC_Q1_JOURNAL_IMAGE =
-  '/assets/aistudio/Top_Secret_Leather_Journal_59005c7f.png';
+export const MISSION_04_BASIC_Q1_JOURNAL_IMAGE = withBaseUrl(
+  'assets/aistudio/Top_Secret_Leather_Journal_59005c7f.png',
+);
 
 export type BasicPictogramId =
   | 'RED'
@@ -124,22 +127,25 @@ export const MISSION_04_BASIC_QUESTIONS: readonly Mission04BasicQuestion[] = [
     options: [
       {
         id: 'm4-b1-a-goldbox-goldkey',
-        imageUrl:
-          '/assets/aistudio/Vintage_Golden_Key_in_Ornate_Velvet_Box-1_c0bb5969.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Golden_Key_in_Ornate_Velvet_Box-1_c0bb5969.png',
+        ),
         alt: '情報照片 A：金色盒子與金色鑰匙',
         isCorrect: false,
       },
       {
         id: 'm4-b1-b-redbox-goldkey',
-        imageUrl:
-          '/assets/aistudio/Vintage_Red_Box_with_Ornate_Key-2_c39c94a7.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Red_Box_with_Ornate_Key-2_c39c94a7.png',
+        ),
         alt: '情報照片 B：紅色盒子與金色鑰匙',
         isCorrect: true,
       },
       {
         id: 'm4-b1-c-redbox-redkey',
-        imageUrl:
-          '/assets/aistudio/Vintage_Red_Box_with_Ornate_Key-3_1835981f.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Red_Box_with_Ornate_Key-3_1835981f.png',
+        ),
         alt: '情報照片 C：紅色盒子與紅色鑰匙',
         isCorrect: false,
       },
@@ -166,22 +172,25 @@ export const MISSION_04_BASIC_QUESTIONS: readonly Mission04BasicQuestion[] = [
     options: [
       {
         id: 'm4-b2-a-office-clock',
-        imageUrl:
-          '/assets/aistudio/Vintage_Sunlit_Detective_Office-1_49ffae4e.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Sunlit_Detective_Office-1_49ffae4e.png',
+        ),
         alt: '情報照片 A：淺色辦公室，牆上有時鐘與凌亂的辦公桌',
         isCorrect: false,
       },
       {
         id: 'm4-b2-b-blueroom-clock-table',
-        imageUrl:
-          '/assets/aistudio/Worn_Vintage_Snapshot_of_a_Moody_Dinner_Table-2_cba9f638.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Worn_Vintage_Snapshot_of_a_Moody_Dinner_Table-2_cba9f638.png',
+        ),
         alt: '情報照片 B：藍色公寓晚間，牆上有時鐘與中心餐桌',
         isCorrect: true,
       },
       {
         id: 'm4-b2-c-blueclassroom-noclock',
-        imageUrl:
-          '/assets/aistudio/Vintage_Empty_Classroom_Photo-3_9015f931.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Empty_Classroom_Photo-3_9015f931.png',
+        ),
         alt: '情報照片 C：藍色教室白天，有課桌椅且沒有時鐘',
         isCorrect: false,
       },
@@ -208,22 +217,25 @@ export const MISSION_04_BASIC_QUESTIONS: readonly Mission04BasicQuestion[] = [
     options: [
       {
         id: 'm4-b3-a-warehouse-blackbook',
-        imageUrl:
-          '/assets/aistudio/Dusty_Ledger_on_a_Rusted_Shelf-1_9b156e47.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Dusty_Ledger_on_a_Rusted_Shelf-1_9b156e47.png',
+        ),
         alt: '情報照片 A：陳舊倉庫架上打開的紙盒內有一本黑色的書',
         isCorrect: true,
       },
       {
         id: 'm4-b3-b-library-blackbook',
-        imageUrl:
-          '/assets/aistudio/Sunlit_Library_with_Vintage_Frame-2_d76f7038.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Sunlit_Library_with_Vintage_Frame-2_d76f7038.png',
+        ),
         alt: '情報照片 B：白天圖書館桌上有一本黑色的書',
         isCorrect: false,
       },
       {
         id: 'm4-b3-c-bedroom-greybook',
-        imageUrl:
-          '/assets/aistudio/Vintage_Boy_s_Bedroom_Treasure_Box-3_2076c628.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Boy_s_Bedroom_Treasure_Box-3_2076c628.png',
+        ),
         alt: '情報照片 C：男孩房間床鋪下打開的盒子內有一本灰色的書',
         isCorrect: false,
       },
@@ -253,22 +265,25 @@ export const MISSION_04_ADVANCED_QUESTIONS: readonly Mission04AdvancedQuestion[]
     options: [
       {
         id: 'm4-a1-a-coin-beside-box',
-        imageUrl:
-          '/assets/aistudio/Antique_Treasure_Chest_and_Compass_Coin-1_6b6fbedc.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Antique_Treasure_Chest_and_Compass_Coin-1_6b6fbedc.png',
+        ),
         alt: '情報照片 A：一枚金色硬幣放在精緻的盒子旁',
         isCorrect: false,
       },
       {
         id: 'm4-a1-b-greycoins-in-toybox',
-        imageUrl:
-          '/assets/aistudio/Vintage_Toy_Box_of_Silver_Coins-2_e70f49ee.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Toy_Box_of_Silver_Coins-2_e70f49ee.png',
+        ),
         alt: '情報照片 B：一堆灰色硬幣放在玩具盒子裡',
         isCorrect: false,
       },
       {
         id: 'm4-a1-c-goldcoins-in-chest',
-        imageUrl:
-          '/assets/aistudio/Vintage_Treasure_Chest_of_Gold_Coins-3_3eaed31c.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Treasure_Chest_of_Gold_Coins-3_3eaed31c.png',
+        ),
         alt: '情報照片 C：一堆金色硬幣在古老的盒子裡',
         isCorrect: true,
       },
@@ -295,22 +310,25 @@ export const MISSION_04_ADVANCED_QUESTIONS: readonly Mission04AdvancedQuestion[]
     options: [
       {
         id: 'm4-a2-a-briefcase-on-desk',
-        imageUrl:
-          '/assets/aistudio/Vintage_Briefcase_Under_Lamplight-1_8d062c56.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Briefcase_Under_Lamplight-1_8d062c56.png',
+        ),
         alt: '情報照片 A：黑色公事包在桌子上',
         isCorrect: false,
       },
       {
         id: 'm4-a2-b-backpack-under-desk',
-        imageUrl:
-          '/assets/aistudio/Worn_Black_Case_Beneath_Workbench-2_ecf40637.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Worn_Black_Case_Beneath_Workbench-2_ecf40637.png',
+        ),
         alt: '情報照片 B：黑色背包在桌子下方',
         isCorrect: true,
       },
       {
         id: 'm4-a2-c-leatherbag-on-chair',
-        imageUrl:
-          '/assets/aistudio/Vintage_Briefcase_on_Wooden_Chair-3_c48f7535.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Briefcase_on_Wooden_Chair-3_c48f7535.png',
+        ),
         alt: '情報照片 C：黑色皮包在椅子上',
         isCorrect: false,
       },
@@ -337,22 +355,25 @@ export const MISSION_04_ADVANCED_QUESTIONS: readonly Mission04AdvancedQuestion[]
     options: [
       {
         id: 'm4-a3-a-cleaver-on-greenbox',
-        imageUrl:
-          '/assets/aistudio/Vintage_Cleaver_on_Weathered_Green_Chest-1_a2ee9311.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Cleaver_on_Weathered_Green_Chest-1_a2ee9311.png',
+        ),
         alt: '情報照片 A：菜刀在綠色木箱上',
         isCorrect: false,
       },
       {
         id: 'm4-a3-b-knife-in-redbox',
-        imageUrl:
-          '/assets/aistudio/Vintage_Velvet_Dagger_Keepsake_Box-2_04a63dcc.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Velvet_Dagger_Keepsake_Box-2_04a63dcc.png',
+        ),
         alt: '情報照片 B：刀子在紅色木箱裡',
         isCorrect: false,
       },
       {
         id: 'm4-a3-c-knife-in-greenbox',
-        imageUrl:
-          '/assets/aistudio/Vintage_Dagger_in_Weathered_Green_Chest-3_474bebdd.png',
+        imageUrl: withBaseUrl(
+          'assets/aistudio/Vintage_Dagger_in_Weathered_Green_Chest-3_474bebdd.png',
+        ),
         alt: '情報照片 C：刀子在綠色木箱裡',
         isCorrect: true,
       },

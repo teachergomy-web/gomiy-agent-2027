@@ -60,7 +60,7 @@ function loadAndDecodeComicImage(src: string): Promise<'loaded' | 'missing'> {
 export function warmPreloadComicImages(): void {
   if (typeof window === 'undefined') return;
   for (const src of Object.values(COMIC_IMAGE_ASSETS)) {
-    if (src.startsWith('/assets/aistudio/')) {
+    if (src.includes('/assets/aistudio/')) {
       void loadAndDecodeComicImage(src);
     }
   }

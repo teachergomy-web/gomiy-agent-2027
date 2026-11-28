@@ -1,4 +1,5 @@
 import type { GradeLevel } from '../types/game';
+import { withBaseUrl } from '../utils/assetUrl';
 
 /**
  * MISSION 05｜高米研究基地核心門 (Stage 3: Passcode Validation, Alarm & Success State)
@@ -8,21 +9,21 @@ import type { GradeLevel } from '../types/game';
  */
 export const MISSION_05_ASSETS = {
   /** 16:9 closed metallic core door full-scene background (1672x941) */
-  coreDoorClosed: '/assets/aistudio/未來實驗室金屬艙門.png',
+  coreDoorClosed: withBaseUrl('assets/aistudio/未來實驗室金屬艙門.png'),
   /** Transparent RGBA wall-mounted keypad panel placed on the right wall of the core door (1536x1024) */
-  wallKeypadPanel: '/assets/aistudio/Futuristic Cyan Face-Scan Access Panel.png',
+  wallKeypadPanel: withBaseUrl('assets/aistudio/Futuristic Cyan Face-Scan Access Panel.png'),
   /** Dedicated 16:9 zoomed-in security keypad background (1672x941) */
-  keypadZoomScene: '/assets/aistudio/Centred Cyan Sci\u2011Fi Security Panel.png',
+  keypadZoomScene: withBaseUrl('assets/aistudio/Centred Cyan Sci\u2011Fi Security Panel.png'),
   /** Transparent RGBA hand-held torn-edge blank lined paper note (1146x1373) */
-  handheldHintNote: '/assets/aistudio/手持撕邊空白筆記紙PNG.png',
+  handheldHintNote: withBaseUrl('assets/aistudio/手持撕邊空白筆記紙PNG.png'),
   /** Official GOMY Top Secret Intelligence ID Card template (1536x1024) */
-  idCardTemplate: '/assets/aistudio/GOMY Top Secret Intelligence ID Card.png',
+  idCardTemplate: withBaseUrl('assets/aistudio/GOMY Top Secret Intelligence ID Card.png'),
   /** 16:9 futuristic holographic research lab interior background (1671x941, zero door frame/leaves) */
-  researchLabInterior: '/assets/aistudio/Futuristic Holographic Research Lab.png',
+  researchLabInterior: withBaseUrl('assets/aistudio/Futuristic Holographic Research Lab.png'),
   /** Local browser-only MediaPipe WASM runtime directory (zero external CDN or cloud uploads) */
-  mediapipeWasmBase: '/mediapipe/wasm',
+  mediapipeWasmBase: withBaseUrl('mediapipe/wasm'),
   /** Local browser-only MediaPipe FaceLandmarker float16 task model */
-  mediapipeFaceLandmarkerModel: '/mediapipe/face_landmarker.task',
+  mediapipeFaceLandmarkerModel: withBaseUrl('mediapipe/face_landmarker.task'),
 } as const;
 
 /**

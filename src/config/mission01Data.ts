@@ -1,3 +1,21 @@
+import agentA from '../assets/images/agent_a_1795533306705.jpg';
+import agentBAdv from '../assets/images/agent_b_adv_1795533275306.jpg';
+import agentBBasic from '../assets/images/agent_b_basic_1795533273871.jpg';
+import agentC from '../assets/images/agent_c_1795533274677.jpg';
+import agentD from '../assets/images/agent_d_1795533276398.jpg';
+import agentE from '../assets/images/agent_e_1795533276172.jpg';
+import agentF from '../assets/images/agent_f_1795533274128.jpg';
+import agentG from '../assets/images/agent_g_1795533274645.jpg';
+import agentHAdv from '../assets/images/agent_h_adv_1795533275666.jpg';
+import agentHBasic from '../assets/images/agent_h_basic_1795533278667.jpg';
+import agentIAdv from '../assets/images/agent_i_adv_1795533367972.jpg';
+import agentIBasic from '../assets/images/agent_i_basic_1795533275345.jpg';
+import agentJ from '../assets/images/agent_j_1795533275216.jpg';
+import agentK from '../assets/images/agent_k_1795533274093.jpg';
+import agentL from '../assets/images/agent_l_1795533273867.jpg';
+import agentM from '../assets/images/agent_m_1795533275921.jpg';
+import agentN from '../assets/images/agent_n_1795533405072.jpg';
+import agentO from '../assets/images/agent_o_1795533308122.jpg';
 import type { GradeLevel, Mission01Agent, Mission01Condition, Mission01Dataset } from '../types/game';
 
 /**
@@ -5,24 +23,24 @@ import type { GradeLevel, Mission01Agent, Mission01Condition, Mission01Dataset }
  * Distinct variants are mapped for agents B, H, and I where Basic vs Advanced traits differ.
  */
 const PORTRAITS = {
-  A: '/src/assets/images/agent_a_1795533306705.jpg',
-  B_BASIC: '/src/assets/images/agent_b_basic_1795533273871.jpg',
-  B_ADV: '/src/assets/images/agent_b_adv_1795533275306.jpg',
-  C: '/src/assets/images/agent_c_1795533274677.jpg',
-  D: '/src/assets/images/agent_d_1795533276398.jpg',
-  E: '/src/assets/images/agent_e_1795533276172.jpg',
-  F: '/src/assets/images/agent_f_1795533274128.jpg',
-  G: '/src/assets/images/agent_g_1795533274645.jpg',
-  H_BASIC: '/src/assets/images/agent_h_basic_1795533278667.jpg',
-  H_ADV: '/src/assets/images/agent_h_adv_1795533275666.jpg',
-  I_BASIC: '/src/assets/images/agent_i_basic_1795533275345.jpg',
-  I_ADV: '/src/assets/images/agent_i_adv_1795533367972.jpg',
-  J: '/src/assets/images/agent_j_1795533275216.jpg',
-  K: '/src/assets/images/agent_k_1795533274093.jpg',
-  L: '/src/assets/images/agent_l_1795533273867.jpg',
-  M: '/src/assets/images/agent_m_1795533275921.jpg',
-  N: '/src/assets/images/agent_n_1795533405072.jpg',
-  O: '/src/assets/images/agent_o_1795533308122.jpg',
+  A: agentA,
+  B_BASIC: agentBBasic,
+  B_ADV: agentBAdv,
+  C: agentC,
+  D: agentD,
+  E: agentE,
+  F: agentF,
+  G: agentG,
+  H_BASIC: agentHBasic,
+  H_ADV: agentHAdv,
+  I_BASIC: agentIBasic,
+  I_ADV: agentIAdv,
+  J: agentJ,
+  K: agentK,
+  L: agentL,
+  M: agentM,
+  N: agentN,
+  O: agentO,
 } as const;
 
 const BASIC_AGENTS: readonly Mission01Agent[] = [

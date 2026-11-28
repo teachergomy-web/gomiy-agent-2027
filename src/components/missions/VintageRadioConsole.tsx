@@ -1,9 +1,11 @@
 import type { MorsePlaybackPhase } from '../../utils/morseAudioEngine';
+import { withBaseUrl } from '../../utils/assetUrl';
 
 export type RadioPlaybackStatus = 'idle' | 'playing' | 'paused' | 'completed';
 
-export const MISSION_04_RADIO_IMAGE =
-  '/assets/aistudio/Vintage_Military_Radio_Console_c7a51909.png';
+export const MISSION_04_RADIO_IMAGE = withBaseUrl(
+  'assets/aistudio/Vintage_Military_Radio_Console_c7a51909.png',
+);
 
 interface VintageRadioConsoleProps {
   status: RadioPlaybackStatus;

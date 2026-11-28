@@ -1,4 +1,5 @@
 import type { GradeLevel, MissionId } from '../types/game';
+import { withBaseUrl } from '../utils/assetUrl';
 
 /**
  * Logical image slot identifiers for the Prologue and all 5 Mission story comics.
@@ -36,21 +37,21 @@ export type ComicSlantDirection = 'right' | 'left';
  * Update only this map whenever final artwork filenames or extensions change.
  */
 export const COMIC_IMAGE_ASSETS: Readonly<Record<ComicImageSlotId, string>> = {
-  prologue_01: '/assets/aistudio/Chibi_Spy_Trainee_s_Triumphant_Fist_Pump_c0269f6e.png',
-  prologue_02: '/assets/aistudio/Chibi_Agent_with_Sealed_Envelope_dc7ba5c1.png',
-  prologue_03: '/assets/aistudio/Chibi_Agent_Reads_Secret_Exam_Letter_d29588bb.png',
-  mission01_01: '/assets/aistudio/Neon_Spy_Command_Centre_36a0089c.png',
-  mission01_02: '/assets/aistudio/Overhead_Spy_Command_Desk_80c6775b.png',
-  mission01_03: '/assets/aistudio/Confident_Chibi_Suit_Hero_Pointing_Forward_b3f8acda.png',
-  mission02_01: '/assets/aistudio/Neon_Laser_Mirror_Training_Chamber_295628c6.png',
-  mission02_02: '/assets/aistudio/Neon_Mirror_Laser_Lab_89d2b919.png',
-  mission02_03: '/assets/aistudio/Chibi_Spy_s_Laser_Puzzle_Victory_e787ceb4.png',
-  mission03_01: '/assets/aistudio/Chibi_Agent_with_Emblem_Folder_a32f2b2e.png',
-  mission03_02: '/assets/aistudio/Neon_Zhuyin_Agent_in_Thought_81f665a9.png',
-  mission03_03: '/assets/aistudio/Chibi_Spy_Agent_with_Files_and_Radio_b5c7db0a.png',
-  mission04_01: '/assets/aistudio/Vintage_Radio_Station_in_Amber_Light_17dc6491.png',
-  mission04_02: '/assets/aistudio/Chibi_Spy_Operator_at_the_Console_5fff701d.png',
-  mission04_03: '/assets/aistudio/Chibi_Agent_s_Red-Hot_Evidence_35ddd4f6.png',
+  prologue_01: withBaseUrl('assets/aistudio/Chibi_Spy_Trainee_s_Triumphant_Fist_Pump_c0269f6e.png'),
+  prologue_02: withBaseUrl('assets/aistudio/Chibi_Agent_with_Sealed_Envelope_dc7ba5c1.png'),
+  prologue_03: withBaseUrl('assets/aistudio/Chibi_Agent_Reads_Secret_Exam_Letter_d29588bb.png'),
+  mission01_01: withBaseUrl('assets/aistudio/Neon_Spy_Command_Centre_36a0089c.png'),
+  mission01_02: withBaseUrl('assets/aistudio/Overhead_Spy_Command_Desk_80c6775b.png'),
+  mission01_03: withBaseUrl('assets/aistudio/Confident_Chibi_Suit_Hero_Pointing_Forward_b3f8acda.png'),
+  mission02_01: withBaseUrl('assets/aistudio/Neon_Laser_Mirror_Training_Chamber_295628c6.png'),
+  mission02_02: withBaseUrl('assets/aistudio/Neon_Mirror_Laser_Lab_89d2b919.png'),
+  mission02_03: withBaseUrl('assets/aistudio/Chibi_Spy_s_Laser_Puzzle_Victory_e787ceb4.png'),
+  mission03_01: withBaseUrl('assets/aistudio/Chibi_Agent_with_Emblem_Folder_a32f2b2e.png'),
+  mission03_02: withBaseUrl('assets/aistudio/Neon_Zhuyin_Agent_in_Thought_81f665a9.png'),
+  mission03_03: withBaseUrl('assets/aistudio/Chibi_Spy_Agent_with_Files_and_Radio_b5c7db0a.png'),
+  mission04_01: withBaseUrl('assets/aistudio/Vintage_Radio_Station_in_Amber_Light_17dc6491.png'),
+  mission04_02: withBaseUrl('assets/aistudio/Chibi_Spy_Operator_at_the_Console_5fff701d.png'),
+  mission04_03: withBaseUrl('assets/aistudio/Chibi_Agent_s_Red-Hot_Evidence_35ddd4f6.png'),
 };
 
 export interface ComicPanelSpec {
