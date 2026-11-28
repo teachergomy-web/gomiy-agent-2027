@@ -1,0 +1,10 @@
+{
+  "name": "終極特務網頁",
+  "description": "終極特務｜最高機密行動（TOP SECRET OPERATION）電影級諜報主題互動式網頁遊戲。",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
