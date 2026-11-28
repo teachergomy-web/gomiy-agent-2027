@@ -49,6 +49,7 @@ interface CoreDoorKeypadZoomSceneProps {
   onSwitchCamera: () => void;
   onSelectCameraById: (deviceId: string) => void;
   onCapturePhoto: (videoEl: HTMLVideoElement | null) => void;
+  onSkipPhoto: () => void;
   onRetakePhoto: () => void;
   onIdCardShowcaseComplete: () => void;
 }
@@ -81,6 +82,7 @@ export function CoreDoorKeypadZoomScene({
   onSwitchCamera,
   onSelectCameraById,
   onCapturePhoto,
+  onSkipPhoto,
   onRetakePhoto,
   onIdCardShowcaseComplete,
 }: CoreDoorKeypadZoomSceneProps) {
@@ -549,6 +551,7 @@ export function CoreDoorKeypadZoomScene({
           onSwitchCamera={onSwitchCamera}
           onSelectCameraById={onSelectCameraById}
           onCapturePhoto={onCapturePhoto}
+          onSkipPhoto={onSkipPhoto}
           onRetakePhoto={onRetakePhoto}
         />
       )}

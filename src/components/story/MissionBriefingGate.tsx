@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import {
@@ -11,6 +18,16 @@ import { soundEngine } from '../../utils/soundEngine';
 import { StoryComicPlayer } from './StoryComicPlayer';
 
 type BriefingPhase = 'comic' | 'guide' | 'playing';
+
+/**
+ * Exposes whether the player has finished the mission briefing gate and clicked
+ * Start Mission (`phase === 'playing'`). Defaults to `true` when rendered standalone.
+ */
+const MissionBriefingGameplayContext = createContext<boolean>(true);
+
+export function useMissionGameplayActive(): boolean {
+  return useContext(MissionBriefingGameplayContext);
+}
 
 interface MissionBriefingGateProps {
   missionId: BriefingMissionId;
@@ -80,7 +97,9 @@ export function MissionBriefingGate({
                 : 'none',
         }}
       >
-        {children}
+        <MissionBriefingGameplayContext.Provider value={!isBriefingActive}>
+          {children}
+        </MissionBriefingGameplayContext.Provider>
       </div>
 
       {/* Full-Stage Briefing Overlay (Sits Below Global z-50 Sound Toggle, Covers All Mission Chrome) */}

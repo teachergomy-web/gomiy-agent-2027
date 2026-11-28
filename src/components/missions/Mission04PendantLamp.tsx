@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMissionGameplayActive } from '../story/MissionBriefingGate';
 
 export interface LampFrame {
   readonly phase: 'entrance' | 'steady';
@@ -233,15 +234,25 @@ export function evaluateEntranceLampFrame(elapsedMs: number): LampFrame {
  */
 interface Mission04PendantLampProps {
   onEntranceComplete?: () => void;
+  /** Optional explicit override; defaults to MissionBriefingGate gameplay-active state. */
+  active?: boolean;
 }
 
 export function Mission04PendantLamp({
   onEntranceComplete,
+  active,
 }: Mission04PendantLampProps = {}) {
+  const isGameplayActive = useMissionGameplayActive();
+  const shouldStart = active ?? isGameplayActive;
   const [frame, setFrame] = useState<LampFrame>(INITIAL_DARK_FRAME);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    if (!shouldStart) {
+      setFrame(INITIAL_DARK_FRAME);
+      return;
+    }
 
     const prefersReducedMotion =
       typeof window.matchMedia === 'function' &&
@@ -353,7 +364,7 @@ export function Mission04PendantLamp({
       }
       activeTimers.clear();
     };
-  }, [onEntranceComplete]);
+  }, [onEntranceComplete, shouldStart]);
 
   const hasDarkness =
     frame.edgeDarkness > 0.002 || frame.centerDarkness > 0.002;

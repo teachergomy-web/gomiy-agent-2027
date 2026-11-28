@@ -409,6 +409,23 @@ export function Mission05Page({
     setScene('doorUnlock');
   }, [camera.stopCamera, clearAllTimers]);
 
+  // Skip photo capture & ID card generation and proceed directly to core door opening animation (no ID card in finale)
+  const handleSkipPhotoAndOpenDoor = useCallback(() => {
+    if (hasTriggeredDoorSequenceRef.current) return;
+    hasTriggeredDoorSequenceRef.current = true;
+    soundEngine.playStepChange();
+    clearAllTimers();
+    camera.stopCamera();
+    revokeIdCardBlobUrl();
+    pendingScanPhotoRef.current = null;
+    setDraftPhoto(null);
+    setComposedIdCard(null);
+    setScanPhase('standby');
+    setScanProgressPct(0);
+    setHasPlayedNoteEntrance(true);
+    setScene('doorUnlock');
+  }, [camera.stopCamera, clearAllTimers, revokeIdCardBlobUrl]);
+
   const handleDoorPhaseChange = useCallback(
     (nextPhase: Mission05DoorSequenceScene) => {
       setScene((prev) => (prev === nextPhase ? prev : nextPhase));
@@ -527,6 +544,7 @@ export function Mission05Page({
             onSwitchCamera={() => void camera.switchCamera()}
             onSelectCameraById={(id) => void camera.selectCameraById(id)}
             onCapturePhoto={(videoEl) => void handleCapturePhoto(videoEl)}
+            onSkipPhoto={handleSkipPhotoAndOpenDoor}
             onRetakePhoto={() => void handleRetakePhoto()}
             onIdCardShowcaseComplete={handleIdCardShowcaseComplete}
           />

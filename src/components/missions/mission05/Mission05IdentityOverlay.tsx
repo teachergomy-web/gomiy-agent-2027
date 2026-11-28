@@ -7,6 +7,7 @@ import {
   RefreshCw,
   RotateCcw,
   ScanFace,
+  SkipForward,
   Sparkles,
   SwitchCamera,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ interface Mission05IdentityOverlayProps {
   onSwitchCamera: () => void;
   onSelectCameraById: (deviceId: string) => void;
   onCapturePhoto: (videoEl: HTMLVideoElement | null) => void;
+  onSkipPhoto: () => void;
   onRetakePhoto: () => void;
 }
 
@@ -101,6 +103,7 @@ export function Mission05IdentityOverlay({
   onSwitchCamera,
   onSelectCameraById,
   onCapturePhoto,
+  onSkipPhoto,
   onRetakePhoto,
 }: Mission05IdentityOverlayProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -515,16 +518,31 @@ export function Mission05IdentityOverlay({
         )}
 
         {isPreview && (
-          <button
-            type="button"
-            data-mission05-capture-button="true"
-            disabled={!stream || isSwitchingCamera}
-            onClick={() => onCapturePhoto(videoRef.current)}
-            className="inline-flex min-h-[52px] items-center gap-[0.85cqw] border-2 border-[#6CF7FF] bg-gradient-to-b from-[#0891B2]/95 to-[#065A7B]/95 px-[3.2cqw] py-[0.95cqw] text-[1.65cqw] font-black tracking-[0.18em] text-white shadow-[0_0_30px_rgba(0,229,255,0.58),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-150 hover:from-[#0BB1D8] hover:to-[#08739C] hover:shadow-[0_0_38px_rgba(0,238,255,0.82)] active:scale-[0.97] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-          >
-            <Camera aria-hidden="true" className="h-[1.85cqw] w-[1.85cqw]" />
-            <span>拍攝特務照片</span>
-          </button>
+          <>
+            <button
+              type="button"
+              data-mission05-capture-button="true"
+              disabled={!stream || isSwitchingCamera}
+              onClick={() => onCapturePhoto(videoRef.current)}
+              className="inline-flex min-h-[52px] items-center gap-[0.85cqw] border-2 border-[#6CF7FF] bg-gradient-to-b from-[#0891B2]/95 to-[#065A7B]/95 px-[3.2cqw] py-[0.95cqw] text-[1.65cqw] font-black tracking-[0.18em] text-white shadow-[0_0_30px_rgba(0,229,255,0.58),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-150 hover:from-[#0BB1D8] hover:to-[#08739C] hover:shadow-[0_0_38px_rgba(0,238,255,0.82)] active:scale-[0.97] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              <Camera aria-hidden="true" className="h-[1.85cqw] w-[1.85cqw]" />
+              <span>拍攝特務照片</span>
+            </button>
+
+            <button
+              type="button"
+              data-mission05-skip-photo-button="true"
+              onClick={onSkipPhoto}
+              className="hq-metallic-surface inline-flex min-h-[52px] items-center gap-[0.65cqw] border-2 border-[#7CB7D8]/75 bg-[#091E35]/90 px-[2.3cqw] py-[0.95cqw] text-[1.52cqw] font-bold tracking-[0.16em] text-[#D8F2FF] shadow-[0_0_20px_rgba(0,180,230,0.24)] transition-all duration-150 hover:border-[#6CF7FF] hover:bg-[#0D2B4B] hover:text-white hover:shadow-[0_0_26px_rgba(0,229,255,0.45)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] cursor-pointer whitespace-nowrap"
+            >
+              <SkipForward
+                aria-hidden="true"
+                className="h-[1.65cqw] w-[1.65cqw] text-[#5CEEFF]"
+              />
+              <span>略過</span>
+            </button>
+          </>
         )}
 
         {isProcessing && (
