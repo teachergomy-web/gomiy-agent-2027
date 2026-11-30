@@ -74,7 +74,7 @@ export interface ZhuyinSyllable {
   tokens: readonly ZhuyinToken[];
   /** Vertical phonetic stack (聲母 / 介音 / 韻母 / clickable □ blanks), rendered top-to-bottom */
   phoneticTokens: readonly ZhuyinToken[];
-  /** Right-side tone mark (ˊ / ˇ / ˋ / ˙), always rendered to the right of phoneticTokens */
+  /** Tone mark (ˊ / ˇ / ˋ rendered to the right of phoneticTokens; neutral tone ˙ rendered centered above) */
   toneChar: string | null;
   /** Whether extra inter-word spacing should follow this syllable */
   hasWordBreakAfter: boolean;

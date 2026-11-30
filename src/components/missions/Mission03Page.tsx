@@ -49,8 +49,9 @@ function getSlotKey(sentenceId: string, blankIndex: number): string {
 /**
  * MISSION 03｜秘密通訊：注音訊息修復
  * Displays one transmission at a time in a compact single-row vertical Taiwanese
- * Zhuyin frame (tones & light tones on the right), paired with a permanently visible
- * 37-key standard-order Zhuyin keyboard docked cleanly below for 16:9 landscape tablets.
+ * Zhuyin frame (2nd/3rd/4th tones on the right, neutral tone ˙ centered above), paired
+ * with a permanently visible 37-key standard-order Zhuyin keyboard docked cleanly below
+ * for 16:9 landscape tablets.
  */
 export function Mission03Page({
   selectedGrade,
@@ -477,6 +478,7 @@ export function Mission03Page({
                   {currentSentence.syllables.map((syllable, sylIdx) => {
                     const isDissolving = decodePhase === 'dissolving';
                     const dissolveDelayMs = sylIdx * DISSOLVE_STAGGER_MS;
+                    const isNeutralTone = syllable.toneChar === '˙';
 
                     return (
                       <div
@@ -515,8 +517,17 @@ export function Mission03Page({
                             />
                           ))}
 
-                        {/* Vertical Phonetic Column: 聲母 -> 介音 -> 韻母 (Top-to-Bottom, Compact & Crisp) */}
+                        {/* Vertical Phonetic Column: Optional Neutral Tone (˙) Above + 聲母 -> 介音 -> 韻母 */}
                         <div className="flex flex-col items-center justify-center gap-0.5 leading-none">
+                          {isNeutralTone && (
+                            <span
+                              aria-label="輕聲"
+                              data-zhuyin-neutral-tone="true"
+                              className="flex h-[14px] sm:h-[16px] lg:h-[18px] w-[25px] sm:w-[27px] lg:w-[31px] items-center justify-center text-[19px] sm:text-[21px] lg:text-[23px] font-black leading-none text-[#8CEBFF] select-none"
+                            >
+                              {syllable.toneChar}
+                            </span>
+                          )}
                           {syllable.phoneticTokens.map((token, tokIdx) => {
                             if (token.type === 'static') {
                               return (
@@ -571,8 +582,8 @@ export function Mission03Page({
                           })}
                         </div>
 
-                        {/* Right-Side Tone Column (ˊ / ˇ / ˋ / ˙ Strictly to the Right, Zero Clipping) */}
-                        {syllable.toneChar && (
+                        {/* Right-Side Tone Column (ˊ / ˇ / ˋ Strictly to the Right; Neutral Tone ˙ Renders Above) */}
+                        {syllable.toneChar && !isNeutralTone && (
                           <span className="ml-0.5 flex w-3.5 sm:w-4 lg:w-[18px] items-center justify-center self-center text-[19px] sm:text-[21px] lg:text-[23px] font-black leading-none text-[#8CEBFF] select-none">
                             {syllable.toneChar}
                           </span>
