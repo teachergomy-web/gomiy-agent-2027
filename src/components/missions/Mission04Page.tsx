@@ -23,6 +23,7 @@ import {
   buildMorseTimeline,
   type MorsePlaybackFrame,
   type MorsePlaybackPhase,
+  type MorsePlaybackSpeed,
 } from '../../utils/morseAudioEngine';
 import { soundEngine } from '../../utils/soundEngine';
 import { BasicQ1NotebookReveal } from './BasicQ1NotebookReveal';
@@ -101,6 +102,7 @@ export function Mission04Page({
     null,
   );
   const [radioSignalLevel, setRadioSignalLevel] = useState<number>(0);
+  const [playbackSpeed, setPlaybackSpeed] = useState<MorsePlaybackSpeed>(1);
 
   const playerRef = useRef<MorseRadioPlayer | null>(null);
 
@@ -110,8 +112,8 @@ export function Mission04Page({
 
   const currentQuestion = questions[currentIndex] ?? questions[0];
   const currentTimeline = useMemo(
-    () => buildMorseTimeline(currentQuestion.correctWords),
-    [currentQuestion.correctWords],
+    () => buildMorseTimeline(currentQuestion.correctWords, playbackSpeed),
+    [currentQuestion.correctWords, playbackSpeed],
   );
 
   const solvedSet = useMemo(() => new Set(solvedIds), [solvedIds]);
@@ -164,17 +166,17 @@ export function Mission04Page({
         setRadioActiveKind(frame.activeKind);
         setRadioSignalLevel(frame.signalLevel);
       },
-      onComplete: () => {
+      onComplete: (completedTotalDurationMs: number) => {
         setRadioStatus('completed');
         setRadioPhase('completed');
         setRadioProgress(1);
-        setRadioElapsedMs(currentTimeline.totalDurationMs);
+        setRadioElapsedMs(completedTotalDurationMs);
         setRadioToneActive(false);
         setRadioActiveKind(null);
         setRadioSignalLevel(0);
       },
     }),
-    [currentTimeline.totalDurationMs],
+    [],
   );
 
   const handlePlayMorse = useCallback(() => {
@@ -202,8 +204,14 @@ export function Mission04Page({
     setRadioActiveKind(null);
     setRadioSignalLevel(0);
 
-    player.play(currentQuestion.correctWords, soundEngine.isEnabled(), callbacks, 0);
-  }, [createRadioCallbacks, currentQuestion.correctWords]);
+    player.play(
+      currentQuestion.correctWords,
+      soundEngine.isEnabled(),
+      callbacks,
+      0,
+      playbackSpeed,
+    );
+  }, [createRadioCallbacks, currentQuestion.correctWords, playbackSpeed]);
 
   const handlePauseMorse = useCallback(() => {
     const player = playerRef.current;
@@ -236,8 +244,36 @@ export function Mission04Page({
       soundEngine.isEnabled(),
       createRadioCallbacks(),
       0,
+      playbackSpeed,
     );
-  }, [createRadioCallbacks, currentQuestion.correctWords]);
+  }, [createRadioCallbacks, currentQuestion.correctWords, playbackSpeed]);
+
+  const handleChangePlaybackSpeed = useCallback(
+    (nextSpeed: MorsePlaybackSpeed) => {
+      if (nextSpeed === playbackSpeed) return;
+      soundEngine.playKeyTap();
+      setPlaybackSpeed(nextSpeed);
+
+      const player = playerRef.current;
+      if (player) {
+        player.setSpeed(nextSpeed, soundEngine.isEnabled(), createRadioCallbacks());
+      }
+
+      if (radioStatus === 'completed') {
+        const nextTimeline = buildMorseTimeline(
+          currentQuestion.correctWords,
+          nextSpeed,
+        );
+        setRadioElapsedMs(nextTimeline.totalDurationMs);
+      }
+    },
+    [
+      createRadioCallbacks,
+      currentQuestion.correctWords,
+      playbackSpeed,
+      radioStatus,
+    ],
+  );
 
   const handleSelectOption = useCallback(
     (optionId: string) => {
@@ -447,9 +483,11 @@ export function Mission04Page({
             isToneActive={radioToneActive}
             activeKind={radioActiveKind}
             signalLevel={radioSignalLevel}
+            playbackSpeed={playbackSpeed}
             onPlay={handlePlayMorse}
             onPause={handlePauseMorse}
             onReplay={handleReplayMorse}
+            onChangeSpeed={handleChangePlaybackSpeed}
           />
 
           {/* Persistent Thick 3D Tabletop Leather Notebook (always present in Basic & Advanced & all questions;

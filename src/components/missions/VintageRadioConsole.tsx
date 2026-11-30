@@ -1,4 +1,8 @@
-import type { MorsePlaybackPhase } from '../../utils/morseAudioEngine';
+import {
+  MORSE_PLAYBACK_SPEEDS,
+  type MorsePlaybackPhase,
+  type MorsePlaybackSpeed,
+} from '../../utils/morseAudioEngine';
 import { withBaseUrl } from '../../utils/assetUrl';
 
 export type RadioPlaybackStatus = 'idle' | 'playing' | 'paused' | 'completed';
@@ -16,9 +20,11 @@ interface VintageRadioConsoleProps {
   isToneActive: boolean;
   activeKind: 'dot' | 'dash' | null;
   signalLevel: number;
+  playbackSpeed: MorsePlaybackSpeed;
   onPlay: () => void;
   onPause: () => void;
   onReplay: () => void;
+  onChangeSpeed: (speed: MorsePlaybackSpeed) => void;
 }
 
 /**
@@ -164,6 +170,18 @@ function computeBarVisual(
  * while driving the green CRT oscilloscope waveform (Dot = center lit, Dash = full lit,
  * gaps/idle/done = dark), status text, and progress bar strictly from real Web Audio timing.
  */
+const SPEED_DIAL_STOPS: ReadonlyArray<{
+  readonly speed: MorsePlaybackSpeed;
+  readonly label: string;
+  readonly angleDeg: number;
+  readonly leftPct: number;
+  readonly topPct: number;
+}> = [
+  { speed: 0.5, label: '0.5×', angleDeg: -46, leftPct: 70.8, topPct: 58.6 },
+  { speed: 0.75, label: '0.75×', angleDeg: 0, leftPct: 76.4, topPct: 55.4 },
+  { speed: 1, label: '1×', angleDeg: 46, leftPct: 82.0, topPct: 58.6 },
+];
+
 export function VintageRadioConsole({
   status,
   phase,
@@ -173,10 +191,21 @@ export function VintageRadioConsole({
   isToneActive,
   activeKind,
   signalLevel,
+  playbackSpeed,
   onPlay,
   onPause,
   onReplay,
+  onChangeSpeed,
 }: VintageRadioConsoleProps) {
+  const activeSpeedStop =
+    SPEED_DIAL_STOPS.find((stop) => stop.speed === playbackSpeed) ??
+    SPEED_DIAL_STOPS[2];
+
+  const handleCycleSpeedKnob = () => {
+    const currentIdx = MORSE_PLAYBACK_SPEEDS.indexOf(playbackSpeed);
+    const nextIdx = (currentIdx + 1) % MORSE_PLAYBACK_SPEEDS.length;
+    onChangeSpeed(MORSE_PLAYBACK_SPEEDS[nextIdx]);
+  };
   const isPlaying = status === 'playing';
   const isPaused = status === 'paused';
   const isCompleted = status === 'completed';
@@ -463,6 +492,101 @@ export function VintageRadioConsole({
           borderRadius: '0.7cqw',
         }}
       />
+
+      {/* Interactive Rotary Playback Speed Selector Directly on the Right Brass Dial Knob (0.5x / 0.75x / 1x) */}
+      <div
+        role="group"
+        aria-label="摩斯密碼播放速度調鈕"
+        data-mission04-speed-dial="true"
+        data-playback-speed={playbackSpeed}
+        className="pointer-events-none absolute inset-0 z-20"
+      >
+        {/* 3 Direct-Tap Speed Detent Stops Around Upper Arc of the Brass Knob */}
+        {SPEED_DIAL_STOPS.map((stop) => {
+          const isSelected = playbackSpeed === stop.speed;
+          return (
+            <button
+              key={stop.speed}
+              type="button"
+              data-speed-option={stop.speed}
+              aria-pressed={isSelected}
+              aria-label={`播放速度 ${stop.speed} 倍`}
+              title={`切換為 ${stop.speed} 倍速`}
+              onClick={() => onChangeSpeed(stop.speed)}
+              className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[0.3cqw] border px-[0.34cqw] py-[0.1cqw] font-black leading-none tracking-[0.02em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE07B] active:scale-[0.94] whitespace-nowrap ${
+                isSelected
+                  ? 'border-[#FFE28A] bg-[#162718]/95 text-[#8BFFAA] shadow-[0_0_0.65cqw_rgba(125,255,158,0.62),inset_0_0_0.35cqw_rgba(125,255,158,0.28)]'
+                  : 'border-[#A68446]/75 bg-[#121610]/88 text-[#E4C98B] hover:border-[#FDE07B] hover:bg-[#1D2419]/95 hover:text-[#FFF4D1]'
+              }`}
+              style={{
+                left: `${stop.leftPct}%`,
+                top: `${stop.topPct}%`,
+                fontFamily: 'var(--font-tech)',
+                fontSize: '0.86cqw',
+              }}
+            >
+              {stop.label}
+            </button>
+          );
+        })}
+
+        {/* Clickable Brass Rotary Knob Face with Smooth Physical Pointer Indicator */}
+        <button
+          type="button"
+          data-speed-knob-button="true"
+          onClick={handleCycleSpeedKnob}
+          aria-label={`摩斯密碼速度旋鈕，目前 ${playbackSpeed} 倍速，點擊切換速度`}
+          title={`目前速度：${playbackSpeed}×（點擊旋鈕切換 0.5× / 0.75× / 1×）`}
+          className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-transparent transition-all duration-150 hover:shadow-[0_0_0.95cqw_rgba(253,224,123,0.65),inset_0_0_0.6cqw_rgba(255,240,180,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE07B] active:scale-[0.96]"
+          style={{
+            left: '76.4%',
+            top: '69.8%',
+            width: '9.0%',
+            height: '18.0%',
+          }}
+        >
+          {/* Rotating Mechanical Dial Needle Aligned to Selected Speed Stop */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-start justify-center transition-transform duration-200 ease-out"
+            style={{
+              transform: `rotate(${activeSpeedStop.angleDeg}deg)`,
+            }}
+          >
+            <span
+              className="mt-[10%] flex flex-col items-center"
+              style={{ height: '42%' }}
+            >
+              <span
+                className="block rounded-full bg-[#FFF7D6] shadow-[0_0_0.38cqw_rgba(255,232,140,0.95),0_1px_2px_rgba(0,0,0,0.9)]"
+                style={{
+                  width: '0.32cqw',
+                  height: '0.32cqw',
+                }}
+              />
+              <span
+                className="mt-[0.06cqw] block flex-1 rounded-full bg-[#241908]/92 shadow-[0_0_0.15cqw_rgba(255,224,138,0.65)]"
+                style={{
+                  width: '0.22cqw',
+                }}
+              />
+            </span>
+          </span>
+        </button>
+
+        {/* Subtle Engraved Brass Speed Plate Directly Beneath the Right Knob */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-[0.25cqw] border border-[#9E7C42]/65 bg-[#121610]/85 px-[0.42cqw] py-[0.08cqw] font-bold leading-none tracking-[0.12em] text-[#E9CE92] shadow-[0_1px_3px_rgba(0,0,0,0.75)] whitespace-nowrap"
+          style={{
+            left: '76.4%',
+            top: '82.8%',
+            fontSize: '0.76cqw',
+          }}
+        >
+          語速
+        </div>
+      </div>
     </div>
   );
 }

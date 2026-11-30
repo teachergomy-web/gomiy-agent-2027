@@ -65,6 +65,14 @@ export const MORSE_TIMING = {
   tailOutSec: 0.5,
 } as const;
 
+export type MorsePlaybackSpeed = 0.5 | 0.75 | 1;
+
+export const MORSE_PLAYBACK_SPEEDS: readonly MorsePlaybackSpeed[] = [
+  0.5,
+  0.75,
+  1,
+] as const;
+
 export type MorsePlaybackPhase = 'idle' | 'static' | 'morse' | 'completed';
 
 export interface MorseToneSegment {
@@ -83,6 +91,7 @@ export interface MorseTimeline {
   readonly morseStartSec: number;
   readonly totalDurationSec: number;
   readonly totalDurationMs: number;
+  readonly speed: MorsePlaybackSpeed;
 }
 
 export interface MorsePlaybackFrame {
@@ -104,7 +113,7 @@ export interface MorsePlaybackFrame {
 
 export interface MorsePlaybackCallbacks {
   onFrame: (frame: MorsePlaybackFrame) => void;
-  onComplete: () => void;
+  onComplete: (totalDurationMs: number) => void;
 }
 
 /**
@@ -179,7 +188,19 @@ export function computeAudioSignalFrame(
  * Deterministically builds the full sequential timeline:
  * [0 .. staticIntroSec] standalone radio static -> [postStaticGapSec] silence -> Morse tones -> tailOut.
  */
-export function buildMorseTimeline(words: readonly string[]): MorseTimeline {
+export function buildMorseTimeline(
+  words: readonly string[],
+  speed: MorsePlaybackSpeed = 1,
+): MorseTimeline {
+  const safeSpeed: MorsePlaybackSpeed =
+    speed === 0.5 || speed === 0.75 || speed === 1 ? speed : 1;
+  const speedScale = 1 / safeSpeed;
+  const dotSec = MORSE_TIMING.dotSec * speedScale;
+  const dashSec = MORSE_TIMING.dashSec * speedScale;
+  const intraCharGapSec = MORSE_TIMING.intraCharGapSec * speedScale;
+  const interLetterGapSec = MORSE_TIMING.interLetterGapSec * speedScale;
+  const interWordGapSec = MORSE_TIMING.interWordGapSec * speedScale;
+
   const segments: MorseToneSegment[] = [];
   const staticEndSec = MORSE_TIMING.staticIntroSec;
   const morseStartSec = staticEndSec + MORSE_TIMING.postStaticGapSec;
@@ -199,8 +220,7 @@ export function buildMorseTimeline(words: readonly string[]): MorseTimeline {
       for (let symIdx = 0; symIdx < pattern.length; symIdx += 1) {
         const symbol = pattern[symIdx];
         const kind: 'dot' | 'dash' = symbol === '-' ? 'dash' : 'dot';
-        const duration =
-          kind === 'dash' ? MORSE_TIMING.dashSec : MORSE_TIMING.dotSec;
+        const duration = kind === 'dash' ? dashSec : dotSec;
 
         segments.push({
           startSec: cursor,
@@ -212,17 +232,17 @@ export function buildMorseTimeline(words: readonly string[]): MorseTimeline {
 
         cursor += duration;
         if (symIdx < pattern.length - 1) {
-          cursor += MORSE_TIMING.intraCharGapSec;
+          cursor += intraCharGapSec;
         }
       }
 
       if (letterIndex < letters.length - 1) {
-        cursor += MORSE_TIMING.interLetterGapSec;
+        cursor += interLetterGapSec;
       }
     });
 
     if (wordIndex < normalizedWords.length - 1) {
-      cursor += MORSE_TIMING.interWordGapSec;
+      cursor += interWordGapSec;
     }
   });
 
@@ -233,6 +253,7 @@ export function buildMorseTimeline(words: readonly string[]): MorseTimeline {
     morseStartSec,
     totalDurationSec,
     totalDurationMs: Math.round(totalDurationSec * 1000),
+    speed: safeSpeed,
   };
 }
 
@@ -260,6 +281,7 @@ export class MorseRadioPlayer {
   private activeTimeline: MorseTimeline | null = null;
   private activeAudioStartCtxTime: number | null = null;
   private activePerfStart = 0;
+  private activeSpeed: MorsePlaybackSpeed = 1;
   private lastWords: readonly string[] = [];
   private lastCallbacks: MorsePlaybackCallbacks | null = null;
   private sessionId = 0;
@@ -274,6 +296,10 @@ export class MorseRadioPlayer {
 
   public getPausedAtSec(): number {
     return this.pausedAtSec;
+  }
+
+  public getSpeed(): MorsePlaybackSpeed {
+    return this.activeSpeed;
   }
 
   private sampleLiveElapsedSec(): number {
@@ -396,6 +422,65 @@ export class MorseRadioPlayer {
   }
 
   /**
+   * Updates Morse playback speed (0.5 / 0.75 / 1).
+   * If currently playing or paused, seamlessly remaps the exact elapsed Morse position
+   * onto the new speed timeline without restarting radio static or losing progress.
+   */
+  public setSpeed(
+    nextSpeed: MorsePlaybackSpeed,
+    soundEnabled: boolean,
+    callbacks?: MorsePlaybackCallbacks,
+  ): void {
+    const prevSpeed = this.activeSpeed;
+    if (prevSpeed === nextSpeed) {
+      return;
+    }
+    this.activeSpeed = nextSpeed;
+
+    const activeCallbacks = callbacks ?? this.lastCallbacks;
+    if (this.lastWords.length === 0) {
+      return;
+    }
+
+    const remapSec = (sec: number, targetTimeline: MorseTimeline): number => {
+      const maxOffset = Math.max(0, targetTimeline.totalDurationSec - 0.02);
+      if (sec <= targetTimeline.morseStartSec) {
+        return Math.min(sec, maxOffset);
+      }
+      const morseElapsed = sec - targetTimeline.morseStartSec;
+      const scaledMorseElapsed = morseElapsed * (prevSpeed / nextSpeed);
+      return Math.min(maxOffset, targetTimeline.morseStartSec + scaledMorseElapsed);
+    };
+
+    if (this.playing) {
+      const currentSec = Math.max(this.lastElapsedSec, this.sampleLiveElapsedSec());
+      const words = this.lastWords;
+      const nextTimeline = buildMorseTimeline(words, nextSpeed);
+      const mappedOffset = remapSec(currentSec, nextTimeline);
+      this.teardownActiveAudio();
+      this.playing = false;
+      this.paused = false;
+      if (activeCallbacks) {
+        this.play(words, soundEnabled, activeCallbacks, mappedOffset, nextSpeed);
+      }
+      return;
+    }
+
+    if (this.paused) {
+      const nextTimeline = buildMorseTimeline(this.lastWords, nextSpeed);
+      const mappedOffset = remapSec(this.pausedAtSec, nextTimeline);
+      this.pausedAtSec = mappedOffset;
+      this.lastElapsedSec = mappedOffset;
+      this.activeTimeline = nextTimeline;
+      this.activeTotalDurationSec = nextTimeline.totalDurationSec;
+      if (activeCallbacks) {
+        this.lastCallbacks = activeCallbacks;
+        activeCallbacks.onFrame(computeAudioSignalFrame(nextTimeline, mappedOffset));
+      }
+    }
+  }
+
+  /**
    * Resumes a paused transmission from its exact preserved timestamp.
    */
   public resume(
@@ -406,7 +491,13 @@ export class MorseRadioPlayer {
     if (!this.paused || this.lastWords.length === 0 || !activeCallbacks) {
       return false;
     }
-    return this.play(this.lastWords, soundEnabled, activeCallbacks, this.pausedAtSec);
+    return this.play(
+      this.lastWords,
+      soundEnabled,
+      activeCallbacks,
+      this.pausedAtSec,
+      this.activeSpeed,
+    );
   }
 
   /**
@@ -419,12 +510,14 @@ export class MorseRadioPlayer {
     soundEnabled: boolean,
     callbacks: MorsePlaybackCallbacks,
     startOffsetSec = 0,
+    speed: MorsePlaybackSpeed = this.activeSpeed,
   ): boolean {
     if (this.playing) {
       return false;
     }
 
-    const timeline = buildMorseTimeline(words);
+    this.activeSpeed = speed;
+    const timeline = buildMorseTimeline(words, speed);
     if (timeline.segments.length === 0) {
       return false;
     }
@@ -643,7 +736,7 @@ export class MorseRadioPlayer {
 
       if (elapsedSec >= timeline.totalDurationSec) {
         this.stop();
-        callbacks.onComplete();
+        callbacks.onComplete(timeline.totalDurationMs);
         return;
       }
 
